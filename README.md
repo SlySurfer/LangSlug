@@ -13,7 +13,7 @@ Four friends are heading down Zürich’s Langstrasse to House of Klaus on Satur
 
 **Close combat** kicks in automatically when you face a nearby fighter. The character raises their fists. Hold **Z**, **J** or **Hit** for a straight punch followed by a front kick. Each hit benefits from your current upgrade. Step out of reach to resume ranged attacks. **C** and **L** still use your special. [See the seven fighting stances](http://localhost:9093/lineup.html?melee=1).
 
-Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All four friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
+Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Stand still and your friend keeps moving, Metal Slug style. After running and fighting they pant with heaving shoulders and puffs of cold breath, then slowly calm down. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All four friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
 
 The top-right controls stay available during play and pause. **Restart** starts a fresh run at Bus 31 with the same friend. **Exit** returns to character selection, as does **R** while paused. Both actions reset your score, lives and upgrades immediately.
 
@@ -75,9 +75,36 @@ The main venue fights hold the camera until the last opponent falls. Losing a li
 
 For a specific character, append `&hero=1` (Lucky), `&hero=2` (Uli), `&hero=3` (Grande Drago), or `&hero=4` (Bibini) to a stop link. Add `&tour=1` to preview the stop first.
 
-## Level 2 · Zürich HB to Schlieren
+## Level 2 · Altstetten to Letzigrund
 
-After Klaus, you arrive at Zürich HB with the same score, fighter, lives and upgrades. Recover two HP up to your maximum and get your special back. [Jump straight to the train with Bibini](http://localhost:9093/?stop=train&hero=4) for unranked practice with all five upgrades.
+After Klaus, the friends cut through Zürich West with the same score, fighter, lives and upgrades. They recover two HP up to their maximum. Coop and Migros have declared a price war on them. [Jump straight to Altstetten with Grande Drago](http://localhost:9093/?stop=letzi&hero=3) for unranked practice with all five upgrades.
+
+| Part | What happens |
+| --- | --- |
+| Shop fronts | Three fights lock the screen in front of Migros and Coop. **GO →** appears when the street is clear, and the camera never scrolls back. Migros cashiers throw eggs high (**DUCK!**) or roll melons low (**JUMP!**). Coop staff charge with a shopping cart on **JUMP!**. Butchers in white coats lob a crate at a marked spot on **MOVE!** Anyone you crowd gives you a slap on **!** |
+| Tram 2 | The tram waits at the stop. Walk in and fight through three wagons while the city rolls past. Staff arrive from the far gangway and the middle doors. Each cleared wagon restores one HP and readies the special. Then walk through the open gangway on the right. |
+| Letzigrund | The capo stands in front of his fans below the Südkurve choreo. He gives the signal and leaps. One by one, the fans jump after him and curl into blue and white segments. Together they form **Die Kurve**, a giant centipede with a hammer arm and a sickle arm. |
+
+Die Kurve takes full damage on the head and 40% on the body. Jump to hit the sagging belly. On **MOVE!** the hammer locks onto your position, so step out of the marks. In the second half the slam also sends low shockwaves along the track, so jump them. On **DUCK!** the head sweeps along the track at shoulder height with the sickle out. Duck under it. On **PYRO!** fans throw flares at the marked spots. After the sweep the capo crashes onto the track. **ATTACK!** means he is dazed and takes 60% extra damage on the head. Each sixth of his health knocks a fan off the tail. Beat him for 5,000 points and the last train home.
+
+### TOI-BOT
+
+A blue Toi-Toi stands at the building site at the start of Altstetten and at the side of the Letzigrund track. Walk up to it and press **↑** (or the on-screen ▲). The booth shakes, unfolds two legs and a vulcan arm, and becomes the TOI-BOT.
+
+| Key | TOI-BOT |
+| --- | --- |
+| ← → | Walk |
+| X | Jump. A heavy landing rattles nearby enemies, and landing on someone stomps them. |
+| Z | Twin vulcan |
+| C | Flush bomb with a blast radius |
+| ↓ | Squat under high attacks |
+| ↓ + X | Eject. Walk back and press ↑ to climb in again. |
+
+The robot has its own health bar and absorbs every hit. When it is wrecked, you pop out unhurt with a moment of invulnerability. The robot does not fit in the tram, so it stays parked at the stop.
+
+## Final level · Zürich HB to Schlieren
+
+After Letzigrund, you arrive at Zürich HB with the same score, fighter, lives and upgrades. Recover two HP up to your maximum and get your special back. [Jump straight to the train with Bibini](http://localhost:9093/?stop=train&hero=4) for unranked practice with all five upgrades.
 
 Hold **→** and press **X** to board. Fight eight ticket inspectors on three carriage roofs. Jump over a rush on **JUMP!**, step away from a marked landing on **MOVE!**, and hold **↓** for high scans and low hanging signals on **DUCK!** If pushed towards a gap, tap **X** and steer back to the roof. A missed jump costs one HP. A shove and the fall it causes count as a single hit.
 
@@ -125,7 +152,7 @@ From the repository root, start a local server and open [the game](http://localh
 python3 -m http.server 9093 --bind 127.0.0.1
 ```
 
-No build step or network downloads are needed. In the game folder run `node tests/run.js` for campaign regression tests and `node tests/run.js --audio` to verify the timing, stem changes, priority and voice settings with real WAV metadata. Set `CREW_SEED` to reproduce a randomized run. The tests simulate canvas and audio, play through both levels with each friend on all three difficulties, and check health, pickups, theft, respawn, boss waves, scoring, all 13 street scenes, ticket inspections, falls and the final jump.
+No build step or network downloads are needed. In the game folder run `node tests/run.js` for campaign regression tests and `node tests/run.js --audio` to verify the timing, stem changes, priority and voice settings with real WAV metadata. Set `CREW_SEED` to reproduce a randomized run. The tests simulate canvas and audio, play through all three levels with each friend on all three difficulties, and check health, pickups, theft, respawn, boss waves, scoring, all 13 street scenes, the Toi-Toi robot, the tram wagons, Die Kurve, ticket inspections, falls and the final jump. Run a subset with `TESTS=route.js,letzi.js node tests/run.js`.
 
 The game includes the finished audio clips. Rebuilding voice effects with the optional Python tools requires the original recordings, which are kept separately.
 
@@ -149,6 +176,10 @@ The game includes the finished audio clips. Rebuilding voice effects with the op
 - `venues.js` draws the locations, the route indicator and the interactive tour.
 - `cast.js` animates street opponents, the musicians and the rats.
 - `claus.js` controls the nightclub and boss encounter.
+- `letzi.js` runs level 2: the Altstetten shop fronts, tram 2 and the Letzigrund arena, plus the Coop and Migros staff.
+- `letziscape.js` paints the Altstetten street, the tram interior and the stadium.
+- `kurve.js` forms and animates Die Kurve, the fan centipede boss.
+- `toitoi.js` turns the Toi-Toi into the TOI-BOT walker.
 - `tunes.js` selects attack recordings and synthesizes character cues.
 - `jukebox.js` draws the soundtrack picker and handles its touch targets.
 

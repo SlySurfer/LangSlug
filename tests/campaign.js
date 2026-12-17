@@ -127,6 +127,14 @@
      tap('escape');tap('r');click(35,209);
    }
    console.log('PASS Frozen route preview',location.search || 'via B','and back to title');
+ } else if (location.searchParams.get('stop')==='letzi'){
+   assert.equal(State.mode,'PLAY');
+   assert(Letzi.active() && Night.practice());
+   assert.equal(Letzi.status().phase,'street');
+   assert.equal(State.player.hero,mock.heroes[Number(location.searchParams.get('hero'))-1] || 'lucky');
+   tap('escape');tap('r');click(35,209);
+   assert(!Letzi.active());
+   console.log('PASS Direct Letzigrund link',location.search,'and back to title');
  } else if (location.searchParams.get('stop')==='train'){
    assert.equal(State.mode,'PLAY');
    assert(Train.active() && Night.practice());

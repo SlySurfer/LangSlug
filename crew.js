@@ -185,6 +185,15 @@ const Crew = (() => {
       if (p.invuln>0 && Math.floor(p.invuln*14)%2===0) ctx.globalAlpha=.53;
       const recoil=p.anim==='hurt'?3:0;
       const close=Moves.closePose(p);
+      // Idle breathing: the whole pose (and its outfit) heaves around the feet.
+      if (!close && !moving && p.onGround && frame===0 && !p.crouch && p.breath!=null && p.alive) {
+        const e=p.effort||0, ph=p.breath*Math.PI*2, s=Math.sin(ph);
+        const heave=(.014+.026*e)*s;
+        const lean=p.facing*(.055*e*(.75+.25*Math.max(0,-s))+.01*Math.sin(ph*.5));
+        ctx.translate(x+Math.sin(ph*.5)*.45,foot);
+        ctx.rotate(lean); ctx.scale(1-heave*.45,1+heave);
+        ctx.translate(-x,-foot);
+      }
       if (!close || !Cast.drawFighter(hero.id,close.frame,x-recoil*close.dir,foot,
             close.dir,p.crouch,moving && p.onGround ? Math.sin(p.animT*16) : 0)) {
         sprite(hero,frame,x-recoil*p.facing,foot-bob,hero.height,p.facing,false,p.crouch);

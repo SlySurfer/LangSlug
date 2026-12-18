@@ -244,7 +244,9 @@ const controlsHelp = document.getElementById('help');
 const selectionStatus = document.getElementById('selection-status');
 const defaultControlsHelp = controlsHelp?.textContent;
 canvas.tabIndex = 0;
-const ctx = canvas.getContext('2d');
+// let, not const: crew.js briefly points ctx at an offscreen buffer to
+// pose the panting hero.
+let ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
 // ============================================================

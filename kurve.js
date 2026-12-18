@@ -413,22 +413,21 @@ const Kurve=(()=>{
     stops.forEach((c,i)=>f.addColorStop(i/(stops.length-1),c));
     return f;
   }
-  // Fans are drawn with the street thugs' sprites: bomber jacket, track
-  // suit, hoodie and punk, each with a blue and white scarf. The capo is
-  // the bald bouncer with a megaphone.
+  // The fans are ZFC ultras from the character sheet (beanie and hoodie,
+  // pink mohawk and striped top), the capo is the bald bouncer with a
+  // megaphone. Fans who rush in use their running frame.
   function drawFan(f,look,raised) {
     const capo=look===capoLook;
-    const actor={kind:capo?'bouncer':'thug',variant:capo?0:f.i%4,x:f.x,y:f.y,w:f.w,h:f.h,
+    const actor={kind:capo?'bouncer':'shopper',variant:capo?0:8+f.i%4,x:f.x,y:f.y,w:f.w,h:f.h,
       facing:f.facing||-1,alive:f.alive!==false,deadT:f.deadT??.65,vx:f.vx||0,walkPhase:f.walkPhase||0,
-      hurtT:0,punch:raised&&!capo&&f.i%2?1:0};
+      hurtT:0,run:!capo&&(!!f.vx||(raised&&f.i%2===1))};
     if(!Cast.draw(actor)) {disc(mid(f),f.y+f.h/2,8,look.blue);return;}
     if(!actor.alive) return;
     const x=Math.round(mid(f)), top=Math.round(f.y+f.h), dir=actor.facing;
-    const neck=top-(capo?30:27);
-    scarf(x,neck,dir);
+    if(capo) scarf(x,top-30,dir);
     if(raised && !capo && !(f.i%2)) {
       // Scarf held high over the head.
-      const y=top-41-Math.sin(b.t*11+f.i)*1.2;
+      const y=top-42-Math.sin(b.t*11+f.i)*1.2;
       ctx.fillStyle=ink;ctx.fillRect(x-9,y-1,18,4.4);
       for(let k=0;k<6;k++){ctx.fillStyle=k%2?white:blue;ctx.fillRect(x-8.5+k*2.85,y,2.85,2.6);}
       ctx.fillStyle='#e8b48a';ctx.fillRect(x-10,y,2,3);ctx.fillRect(x+8,y,2,3);

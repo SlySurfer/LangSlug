@@ -3,13 +3,17 @@
 const Crew = (() => {
   const duo = new Image(), group = new Image(), portraits = new Image();
   const crouchingLucky = new Image();
-  const luckyFace = new Image(), uliFace = new Image();
-  luckyFace.src = 'assets/lucky-portrait.png';
-  uliFace.src = 'assets/uli-portrait.png';
-  portraits.src = 'assets/portraits.png';
-  duo.src = 'assets/duo.png';
-  crouchingLucky.src = 'assets/lucky.png';
-  group.src = 'assets/friends.png';
+  // Nora, the fifth friend. Her sheets were drawn with Grok.
+  const noraSheet = new Image(), noraFace = new Image(), luckyFace = new Image(), uliFace = new Image();
+  noraSheet.src = 'assets/nora.webp';
+  noraFace.src = 'assets/nora-portrait.webp';
+  const outfit = n => { const img = new Image(); img.src = 'assets/nora-'+n+'.webp'; return img; };
+  luckyFace.src = 'assets/lucky-portrait.webp';
+  uliFace.src = 'assets/uli-portrait.webp';
+  portraits.src = 'assets/portraits.webp';
+  duo.src = 'assets/duo.webp';
+  crouchingLucky.src = 'assets/lucky.webp';
+  group.src = 'assets/friends.webp';
   const friends = [
     {id:'lucky', name:'LUCKY', color:'#ffcc55', height:42, sheet:duo,
      faceSheet:luckyFace, face:[0,0,1254,1254], attack:'Piano Note', special:'Synth Wave',
@@ -20,15 +24,34 @@ const Crew = (() => {
      faceSheet:uliFace, face:[0,0,1254,1254], attack:'Bottle Throw', special:'Bomb Barrage',
      frames:[[85,631,176,296,81],[341,632,250,295,119],[643,636,248,289,121],
              [944,633,302,291,124],[56,942,238,306,117]]},
-    {id:'marco', name:'GRANDE DRAGO', color:'#d1a2ff', height:36,
+    {id:'marco', name:'GRANDE DRAGO', short:'DRAGO', color:'#d1a2ff', height:36,
      face:[8,632,611,612], attack:'Mind Blast', special:'Hadouken',
      frames:[[606,31,166,262,78],[585,326,191,244,85],[592,593,180,241,81],[546,869,237,242,86]]},
     {id:'bibi', name:'BIBINI', color:'#ff90bc', height:34,
      face:[638,636,608,608], attack:'Slipper Toss', special:'Dachshund Attack',
-     frames:[[1149,29,198,264,99],[1147,319,212,251,109],[1142,586,210,251,109],[1125,860,257,251,103]]}
+     frames:[[1149,29,198,264,99],[1147,319,212,251,109],[1142,586,210,251,109],[1125,860,257,251,103]]},
+    {id:'nora', name:'NORA', color:'#ff9455', height:36, sheet:noraSheet, crouch:noraSheet,
+     faceSheet:noraFace, face:[209,170,600,600], attack:'Cowbell Swing', special:'Deadly Cow',
+     // Ready, two strides, cowbell swing, calling Berta, crouched.
+     frames:[[16,18,190,354,105],[222,17,228,355,117],[466,18,226,354,115],
+             [708,23,312,349,99],[1036,16,252,356,121],[1304,88,250,284,144]],
+     // Her outfits are whole sprite sheets: Alpaufzug, Après-Ski, Street Parade.
+     looks:[null,
+       {sheet:outfit(1),frames:[[16,20,190,361,108],[222,16,223,365,120],[461,16,222,365,118],[699,27,307,354,103],[1022,20,239,361,112],[1277,92,248,289,151]]},
+       {sheet:outfit(2),frames:[[16,21,194,361,107],[226,20,229,362,119],[471,20,227,362,117],[714,20,309,362,96],[1039,16,247,366,116],[1302,85,251,297,147]]},
+       {sheet:outfit(3),frames:[[16,17,189,366,107],[221,19,230,364,118],[467,16,228,367,117],[711,27,305,356,92],[1032,19,225,364,100],[1273,89,248,294,145]]}]}
   ];
   const current = () => friends[State.heroIndex];
-  const tiles=friends.map((_,i)=>({x:198+92*(i%2),y:32+66*Math.floor(i/2),w:82,h:58}));
+  // Five friends: three tiles on top, two centred below.
+  const tiles=friends.map((_,i)=>i<3 ? {x:198+61*i,y:32,w:54,h:58} : {x:229+61*(i-3),y:98,w:54,h:58});
+  // Up/down jumps to the nearest tile in the other row.
+  function vertical(dir) {
+    const from=tiles[State.heroIndex], cx=from.x+from.w/2;
+    const row=tiles.map((r,i)=>[r,i]).filter(([r])=>dir>0 ? r.y>from.y : r.y<from.y);
+    if (!row.length) return;
+    row.sort((a,b)=>Math.abs(a[0].x+a[0].w/2-cx)-Math.abs(b[0].x+b[0].w/2-cx) || a[1]-b[1]);
+    select(row[0][1]);
+  }
   const rose='#ff9fc8', cream='#fff4e1', pale='#dacde4', ink='#120f20';
   const box=(x,y,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
   function text(str,x,y,size,color=cream,align='left',max=W) {
@@ -44,12 +67,7 @@ const Crew = (() => {
   }
   let detail=false, preview=null, selectedAt=-1;
   let reviewingTour=false;
-  const versions=[
-    {id:'announcer', key:'r', label:'Announcer', left:65, right:140},
-    {id:'original', key:'o', label:'Original', left:140, right:209},
-    {id:'clean', key:'n', label:'Clean', left:209, right:263},
-    {id:'synth', key:'b', label:'Synth', left:263, right:317}
-  ];
+  // One voice set: the Announcer recordings (Bibini and Lucky's Synth Wave keep their original takes).
   function review(fromTour=false) {
     reviewingTour=fromTour;
     Tunes.choose();
@@ -85,14 +103,12 @@ const Crew = (() => {
     }
     if (tapped('arrowleft') || tapped('a')) select(State.heroIndex-1);
     if (tapped('arrowright') || tapped('d')) select(State.heroIndex+1);
-    if (!reviewing && (tapped('arrowup') || tapped('w'))) select(State.heroIndex-2);
-    if (!reviewing && (tapped('arrowdown') || tapped('s'))) select(State.heroIndex+2);
+    if (!reviewing && (tapped('arrowup') || tapped('w'))) vertical(-1);
+    if (!reviewing && (tapped('arrowdown') || tapped('s'))) vertical(1);
     for (let i=0;i<friends.length;i++) if (tapped(String(i+1))) select(i);
     if (reviewing) {
       if (jumpTap()) { detail=!detail; AudioFX.ui(); }
-      const version=versions.find(v=>tapped(v.key));
-      if (version) Tunes.choose(version.id);
-      const event=grenadeTap() ? 'special' : shootTap() ? 'attack' : version && preview?.event;
+      const event=grenadeTap() ? 'special' : shootTap() ? 'attack' : null;
       if (event) {
         preview={event, time:State.runTime};
         Tunes.preview(current().id,event);
@@ -108,10 +124,8 @@ const Crew = (() => {
     if(State.mode==='SELECT' && Wardrobe.pointer(x,y,current())) return;
     if (State.mode==='CREW') {
       if (y<32) {
-        const version=versions.find(v=>x>=v.left && x<v.right);
-        if (version) just[version.key]=true;
-        else if (x<versions[0].left) just.escape=true;
-        else just.x=true;
+        if (x<65) just.escape=true;
+        else if (x>=317) just.x=true;
       } else if (y<158) {
         if (detail) {
           if (x<30 || x>W-30) select(State.heroIndex+(x<30?-1:1));
@@ -138,14 +152,16 @@ const Crew = (() => {
   }
 
   function sprite(hero,frame,x,feet,height,facing,portrait=false,crouch=false) {
-    if (crouch && hero.frames[5]) {
+    const look=hero.looks && typeof Wardrobe!=='undefined' ? hero.looks[Wardrobe.look(hero.id)] : null;
+    const frames=look ? look.frames : hero.frames;
+    if (crouch && frames[5]) {
       frame=5;
       height*=.72;
       crouch=false;
     }
-    const [sx,sy,sw,sh,anchor]=hero.frames[frame];
-    const ratio=height/(frame===5 ? sh : hero.frames[0][3]);
-    const sheet=frame===5 ? crouchingLucky : hero.sheet || group;
+    const [sx,sy,sw,sh,anchor]=frames[frame];
+    const ratio=height/(frame===5 ? sh : frames[0][3]);
+    const sheet=look ? look.sheet : frame===5 ? hero.crouch || crouchingLucky : hero.sheet || group;
     const xScale=ratio;
     const width=sw*xScale, h=sh*ratio;
     const left=portrait? -width/2 : -anchor*xScale;
@@ -276,8 +292,8 @@ const Crew = (() => {
     polygon(color+'29',x,y+39,x+w,y+7,x+w,y+18,x,y+50);
     ctx.save();
     ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
-    if (f.id==='lucky') face(f,x+18,y,46);
-    else face(f,x+12,y-3,58);
+    if (f.id==='lucky') face(f,x+5,y+2,44);
+    else face(f,x-2,y-3,58);
     if (!selected) box(x,y,w,h,'#12092333');
     ctx.restore();
     // The number is also the keyboard shortcut. The active choice has a
@@ -285,7 +301,7 @@ const Crew = (() => {
     polygon(selected?color:'#100b20',x,y,x+16,y,x+13,y+13,x,y+13);
     drawPixelText(i+1,x+7,y+3,{align:'center',color:selected?ink:cream,shadow:false});
     box(x,y+h-12,w,12,selected?color:'#0b0819ed');
-    drawPixelText(f.name,x+w/2,y+h-9,{align:'center',color:selected?ink:cream,shadow:false});
+    drawPixelText(f.short||f.name,x+w/2,y+h-9,{align:'center',color:selected?ink:cream,shadow:false});
     if (selected) {
       const edge=Math.sin(State.titlePulse*5)>.55?cream:color;
       for (const sx of [-1,1]) for (const sy of [-1,1]) {
@@ -339,13 +355,7 @@ const Crew = (() => {
     const swatch=hero.color;
     box(0,0,W,30,'#100c20e8');
     text('ESC Back',8,19,9,pale);
-    for (const v of versions) {
-      const active=Tunes.bank()===v.id, x=v.left, width=v.right-x-4;
-      box(x,6,width,18,active?swatch:'#3b274a');
-      box(x+3,9,12,12,active?ink:'#20172d');
-      pixels(v.key.toUpperCase(),x+9,11,swatch);
-      text(v.label,x+18+(width-21)/2,18,9,active?ink:cream,'center',width-21);
-    }
+    text('VOICES',192,19,11,swatch,'center');
     box(317,6,59,18,'#3b274a');
     text(detail?'X  All':'X  Poses',346,18,9,cream,'center');
 
@@ -399,9 +409,8 @@ const Crew = (() => {
     }
     text('←    '+hero.name+'    →',101,214,10,swatch,'center');
     box(248,201,124,19,swatch);
-    const inGame=versions.find(v=>v.id===Tunes.gameBank()).label;
-    text(AudioFX.isMuted() ? 'M  Unmute' : !AudioFX.getLevel() ? 'SFX off' : 'In game',242,214,9,pale,'right');
-    text('ENTER  '+inGame+'  ▶',310,214,10,ink,'center');
+    text(AudioFX.isMuted() ? 'M  Unmute' : !AudioFX.getLevel() ? 'SFX off' : '',242,214,9,pale,'right');
+    text('ENTER  Play  ▶',310,214,10,ink,'center');
     ctx.restore();
   }
 

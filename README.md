@@ -2,7 +2,7 @@
 
 ## Langstrasse Bordello
 
-Four friends are heading down Zürich’s Langstrasse to House of Klaus on Saturday night. Their last ride home is the SBB train to Schlieren, and nobody bought a ticket. Choose **Play** or [open character selection](http://localhost:9093/?select=1). Tap a portrait or use the arrow keys or **1–4** to see a close-up and both moves. **Q/E** cycles through the original look and three outfits per friend. A locked preview shows the challenge to unlock it. Unlocked looks equip immediately and persist locally. Press **Enter** or tap **Select** to confirm, then press **Enter** again after the briefing.
+Five friends are heading down Zürich’s Langstrasse to House of Klaus on Saturday night. Their last ride home is the SBB train to Schlieren, and nobody bought a ticket. Choose **Play** or [open character selection](http://localhost:9093/?select=1). Tap a portrait or use the arrow keys or **1–5** to see a close-up and both moves. **Q/E** cycles through the original look and three outfits per friend. A locked preview shows the challenge to unlock it. Unlocked looks equip immediately and persist locally. Press **Enter** or tap **Select** to confirm, then press **Enter** again after the briefing.
 
 | Friend | Hold Z or J | Press C or L |
 | --- | --- | --- |
@@ -13,7 +13,9 @@ Four friends are heading down Zürich’s Langstrasse to House of Klaus on Satur
 
 **Close combat** kicks in automatically when you face a nearby fighter. The character raises their fists. Hold **Z**, **J** or **Hit** for a straight punch followed by a front kick. Each hit benefits from your current upgrade. Step out of reach to resume ranged attacks. **C** and **L** still use your special. [See the seven fighting stances](http://localhost:9093/lineup.html?melee=1).
 
-Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All four friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
+Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All five friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
+
+**F** or the button in the top-left corner switches to fullscreen. The game then fills the screen, Android turns it sideways by itself, and leaving fullscreen mid-fight pauses. In Chrome and Edge, **Esc** still pauses and holding it leaves fullscreen. iPhones have no fullscreen in the browser: use Share → Add to Home Screen.
 
 The top-right controls stay available during play and pause. **Restart** starts a fresh run at Bus 31 with the same friend. **Exit** returns to character selection, as does **R** while paused. Both actions reset your score, lives and upgrades immediately.
 
@@ -73,7 +75,7 @@ On the five streets outside the roadblock, you can fight or jump past the crowd.
 
 The main venue fights hold the camera until the last opponent falls. Losing a life restarts you at the encounter with its progress intact. Grab all five bottles for a bonus and eat kebabs to recover up to two health points. The bottle bonus is designed for a full run from Bus 31.
 
-For a specific character, append `&hero=1` (Lucky), `&hero=2` (Uli), `&hero=3` (Grande Drago), or `&hero=4` (Bibini) to a stop link. Add `&tour=1` to preview the stop first.
+For a specific character, append `&hero=1` (Lucky), `&hero=2` (Uli), `&hero=3` (Grande Drago), `&hero=4` (Bibini), or `&hero=5` (Nora) to a stop link. Add `&tour=1` to preview the stop first.
 
 ## Level 2 · Zürich HB to Schlieren
 
@@ -100,13 +102,17 @@ When the yellow arrows appear, run to the edge and jump across. Each cleared car
 
 **Enter** saves your street track in this browser. **Esc** cancels the preview. **0** brings back the original street music. Select **2** and press **Enter** to restore Kreis 4. These choices leave Nachtzug assigned to House of Klaus.
 
+## Nora
+
+Nora is the fifth friend: short red bob, a brass cowbell and a German voice. Her **Z** is a **Cowbell Swing**, a wide arc in front of her that hits every opponent and prop inside it. Every third clang knocks enemies back, and the reach grows with the regular attack upgrades. Her **C** is the **Deadly Cow**: Berta charges in from behind her, tramples every opponent and prop in her path once and leaves at the far edge of the street. In Bordello mode each swing also sends a short bell shockwave.
+
+Her sprites, portrait and three outfits (Alpaufzug, Après-Ski, Street Parade, unlocked like everyone else's) are whole sprite sheets drawn with Grok, in `assets/nora*.webp`. Berta's gallop and ram frames are in `assets/cow.webp`, also drawn with Grok. Her two lines play from `assets/audio/voices/nora/`. Her cowbell, Berta's charge and the trample are samples in `assets/audio/nora/`. Her contextual callouts are `assets/audio/new/*-nora.wav`.
+
 ## Crew and voice preview
 
-[Try Lucky’s Synth Wave](http://localhost:9093/?crew=1&v=23) with **C**. To compare voices at a particular stop press **S** in the tour. From character selection press **V** or tap **Voices**. Select a friend with **1–4** or the arrows. Press **X** to see their poses. Press **Z** for the regular line or **C** for the special. You can also tap each character and move. Music and combat sounds stay quiet while you listen.
+[Try Lucky’s Synth Wave](http://localhost:9093/?crew=1&v=23) with **C**. To compare voices at a particular stop press **S** in the tour. From character selection press **V** or tap **Voices**. Select a friend with **1–5** or the arrows. Press **X** to see their poses. Press **Z** for the regular line or **C** for the special. You can also tap each character and move. Music and combat sounds stay quiet while you listen.
 
-**R** selects the default Announcer voices for Lucky, Uli and Grande Drago. Bibini keeps her original calls. Lucky’s special always uses the same synth bass.
-
-Switch versions to replay the last line. **O** plays the trimmed original recordings, **N** plays the cleaned set and **B** previews the synthetic demo. **Enter** starts the game with the last R, O or N selection. **Esc** returns to the tour or character selection. Reloading restores Announcer.
+There is one voice set. Lucky, Uli and Grande Drago speak the Announcer recordings, Bibini keeps her original calls, and Lucky’s special always uses the same synth bass. **Enter** starts the game. **Esc** returns to the tour or character selection.
 
 | Friend | Regular | Special |
 | --- | --- | --- |
@@ -114,8 +120,9 @@ Switch versions to replay the last line. **O** plays the trimmed original record
 | Uli | Cento Percento | Dio Kan |
 | Grande Drago | A Bombazza | Grande Drago |
 | Bibini | Miao Miao | Ottini |
+| Nora | Und los! | Lauf, Berta, lauf! |
 
-The game plays the saved recordings at their original pitch and speed. Voices follow the effects volume and briefly lower the music. Sustained fire normally leaves eight seconds between repeated calls. The new contextual callouts are synthesized. To hear only the selected combat voices, turn **Extra Voices** off in **Option**. This preference is saved in the browser. Specials take priority. Synth Wave keeps the hit caption and silences Lucky’s piano while the bass plays. Run `python3 tools/game-sounds.py` in the game folder to rebuild the seven cuts and synth bass. Run `python3 tools/clean-voices.py` for the optional cleaned set.
+The game plays the saved recordings at their original pitch and speed. Voices follow the effects volume and briefly lower the music. Sustained fire normally leaves eight seconds between repeated calls. The new contextual callouts are synthesized. To hear only the selected combat voices, turn **Extra Voices** off in **Option**. This preference is saved in the browser. Specials take priority. Synth Wave keeps the hit caption and silences Lucky’s piano while the bass plays. Run `python3 tools/game-sounds.py` in the game folder to rebuild Bibini’s two cuts and the synth bass.
 
 ## Local play
 
@@ -149,6 +156,8 @@ The game includes the finished audio clips. Rebuilding voice effects with the op
 - `venues.js` draws the locations, the route indicator and the interactive tour.
 - `cast.js` animates street opponents, the musicians and the rats.
 - `claus.js` controls the nightclub and boss encounter.
+- `fullscreen.js` adds the fullscreen button and the **F** key.
+- The art in `assets/` is WebP, about a fifth of the PNG size (58 MB → 12 MB, `atlas.js` 18 → 4 MB). The title street loads first, with a quarter-size copy built into the page until it arrives, then the four intact street sheets, then the ruins. `langstrasse-night.png` stays only as the link preview picture.
 - `tunes.js` selects attack recordings and synthesizes character cues.
 - `jukebox.js` draws the soundtrack picker and handles its touch targets.
 

@@ -1,4 +1,5 @@
-// Level 2: Altstetten shop fronts, the Toi-Toi robot, tram 2 and Die Kurve.
+// Level 2: Badenerstrasse shop fronts and bike gang, the Toi-Toi robot,
+// tram 2 and Die Kurve. Also: the robot in levels 1 and 3, and level select.
 (() => {
   const {step,press,release}=window.RUSTED_CANNON;
   const tap=k=>{press(k);step();release(k);step();};
@@ -28,10 +29,11 @@
   q.x=ToiToi.status().booths.length && State.level.toitoi.booths[0].x-q.w/2;
   tap('arrowup');
   assert(q.hidden && q.boarding,'Hero steps into the booth');
-  step(100);
+  step(110);
   let t=ToiToi.status();
   assert(t.riding && t.robot.alive && t.booths[0]==='gone','Booth unfolds into TOI-BOT');
-  assert(q.riding && q.w===28,'Hitbox follows the robot');
+  assert(q.riding && q.w===30 && q.h===58,'Hitbox follows the robot');
+  press('s');step(20);assert(q.h<50,'Squat lowers the robot');release('s');step(20);assert.equal(q.h,58);
   const shots=State.bullets.length;
   press('z');step(10);release('z');
   assert(State.bullets.length>shots,'Vulcan fires');
@@ -80,10 +82,65 @@
     assert(warned,'Variant '+variant+' telegraphs');
     assert.equal(r.hp,start,'Variant '+variant+' can be dodged');
   }
+  // Bikers: the headlight warns, jump the bike, then duck the pipe.
+  {
+    State.entities=[];State.bullets=[];r.invuln=0;r.hp=r.maxHp;
+    r.x=State.camX+W/2;
+    const e=Letzi.spawn(0,1,3,true);
+    assert.equal(e.action,'rev','Biker revs off screen first');
+    let rode=false, swung=false;
+    const start=r.hp;
+    for(let i=0;i<600 && !swung;i++) {
+      if(e.action==='ride') {rode=true;if(Math.abs(mid(e)-mid(r))<58 && r.onGround) press('x');}
+      if(e.action==='windup' && e.move==='pipe' && e.windup<.2) press('s');
+      if(e.action==='recover' && rode && !e.bike && e.elapsed>0 && i>0 && State.entities.includes(e) && e.cool>0) swung=true;
+      step();
+      ['s','x'].forEach(release);
+    }
+    assert(rode && swung,'Biker rides across, parks and swings');
+    assert.equal(State.level.letzi.bikes.length,1,'The bike stays parked');
+    assert.equal(r.hp,start,'Bike charge and pipe swing can be dodged');
+  }
+
+  // The robot waits in level 1 and on the train platform too.
+  {
+    hardResetCampaign();startMission(0);Bus.skip();step(2);
+    const h=State.player;
+    assert.equal(ToiToi.status().booths.length,2,'Two booths on the Langstrasse');
+    h.x=State.level.toitoi.booths[0].x-h.w/2;State.camX=h.x-100;
+    tap('arrowup');step(110);
+    assert(ToiToi.riding(),'TOI-BOT in level 1');
+    press('d');step(60);release('d');
+    assert(h.x>State.level.toitoi.booths[0].x+20,'Walks the Langstrasse');
+    Train.start(true);step(2);
+    const t=State.player;
+    assert(!ToiToi.riding() && !t.riding && t.w===16,'Robot stays behind between levels');
+    t.x=State.level.toitoi.booths[0].x-t.w/2;
+    tap('arrowup');step(110);
+    assert(ToiToi.riding(),'TOI-BOT on the HB platform');
+    press('d');
+    for(let i=0;i<240;i++) {step();if(Train.status().coach>=1)break;if(t.onGround && mid(t)>110) {press('x');step();release('x');}}
+    release('d');
+    assert(Train.status().coach>=1,'The robot jumps onto the train');
+  }
+  // Level select: the title menu can start the night at level 2 or 3.
+  {
+    hardResetCampaign();
+    Object.assign(State,{startLevel:1,levelArmed:true});
+    startMission(0);
+    assert(Letzi.active() && Night.practice(),'Start at level 2 (practice)');
+    hardResetCampaign();
+    State.startLevel=2;
+    startMission(0);
+    assert(Train.active(),'Start at level 3');
+    Object.assign(State,{startLevel:0,levelArmed:false});
+    hardResetCampaign();startMission(0);
+    assert(!Letzi.active() && !Train.active(),'Level 1 by default');
+  }
 
   // Full run without the robot, then the formation and every boss pattern.
   fresh(3,1);
   const n=mock.playLetzi(false,{robot:false});
   assert(Train.active() && Train.status().phase==='platform','Last train after Letzigrund');
-  console.log('PASS Breathing, TOI-BOT ride/eject/wreck, staff tells, three shop fronts, three wagons and Die Kurve in',n,'frames');
+  console.log('PASS Breathing, TOI-BOT ride/eject/wreck in all levels, level select, staff and biker tells, three street fights, three wagons and Die Kurve in',n,'frames');
 })();

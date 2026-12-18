@@ -222,19 +222,68 @@ const Crew = (() => {
       sway:step(Math.sin(ph*.5)*.5*(1-e))
     };
   }
+  // Idle cinematic poses built from the standing frame: the legs, torso and
+  // head are cut apart and re-posed around the hip and the neck.
+  const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  function idleAct(p) {
+    const c=(p.calmT||0)-2.6;
+    if(c<0) return {look:0,stretch:0};
+    const k=c%8;
+    // Look back over the shoulder, then the stretch.
+    const look=k<1.5 ? (k>.12 && k<1.3 ? 1 : 0) : 0;
+    const stretch=k>4 && k<5.3 ? Math.sin(Math.PI*(k-4)/1.3) : 0;
+    return {look,stretch};
+  }
   function panting(p,hero,x,foot,body) {
-    const b=breathPose(p), h=hero.height;
-    const legs=Math.round(foot-h*.43), neck=Math.round(foot-h*.76);
-    const band=(top,bottom,dx,dy)=>{
+    const b=breathPose(p), h=hero.height, f=p.facing;
+    const bend=ease(p.bend||0), act=idleAct(p);
+    const hipY=Math.round(foot-h*.43), neck=Math.round(foot-h*.76);
+    // Hands on knees: knees give a little, the back tips forward and the
+    // head comes back up so the face still looks ahead. Each pant rocks
+    // the whole back.
+    const heave=bend*(b.torsoY*.06);
+    const lean=f*(bend*.5+heave-act.stretch*.13);
+    const sink=bend*h*.05;
+    const nod=-f*(bend*.32)+f*act.stretch*.1;
+    const band=(top,bottom,setup)=>{
       ctx.save();
+      setup();
       ctx.beginPath();ctx.rect(x-40,top,80,bottom-top);ctx.clip();
-      ctx.translate(dx,dy);
       body();
       ctx.restore();
     };
-    band(legs,foot+4,0,0);
-    band(neck,legs,b.torsoX+b.sway,b.torsoY);
-    band(foot-h-20,neck,b.headX+b.sway,b.headY);
+    // Legs: squash towards the boots for bent knees.
+    band(hipY,foot+4,()=>{
+      ctx.translate(x,foot);ctx.scale(1,1-sink/(h*.43));ctx.translate(-x,-foot);
+    });
+    const torso=()=>{
+      ctx.translate(x-f*bend*1.5,hipY+sink);ctx.rotate(lean);ctx.translate(-x,-hipY);
+      ctx.translate(b.torsoX*(1-bend*.6)+b.sway,b.torsoY*(1-bend*.5)-act.stretch*1.2);
+    };
+    band(neck,hipY+3,torso);
+    band(foot-h-20,neck+1,()=>{
+      torso();
+      ctx.translate(x,neck);ctx.rotate(nod);
+      if(act.look) ctx.scale(-1,1);
+      ctx.translate(-x,-neck);
+      ctx.translate((b.headX-b.torsoX)*(1-bend*.7)-(act.look?f*1:0),(b.headY-b.torsoY)*(1-bend*.4)-act.stretch*.8);
+    });
+    if(bend>.4) sweat(p,x,foot,h,bend);
+  }
+  // Sweat flicks off the brow and drips to the ground while bent over.
+  function sweat(p,x,foot,h,bend) {
+    const f=p.facing, ang=bend*.5;
+    const hipY=foot-h*.43, r=h*.45;
+    const bx=x+f*Math.sin(ang)*r+f*3, by=hipY-Math.cos(ang)*r-1, base=ctx.globalAlpha;
+    for(let k=0;k<2;k++) {
+      const t=((p.breath||0)*.7+k*.5)%1;
+      const dx=f*(t*5+k*2), dy=t*t*(foot-by);
+      ctx.globalAlpha=base*Math.min(1,(1-t)*3)*Math.min(1,(bend-.4)*3);
+      ctx.fillStyle='#bfe6ff';ctx.fillRect(Math.round(bx+dx),Math.round(by+dy),1,2);
+      ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(bx+dx),Math.round(by+dy),1,1);
+      if(t>.9) {ctx.fillStyle='#bfe6ff88';ctx.fillRect(Math.round(bx+dx)-1,foot-1,3,1);}
+    }
+    ctx.globalAlpha=base;
   }
   function backdrop() {
     if (!drawLangstrasseBackdrop(1,2)) drawSoftBg(0);

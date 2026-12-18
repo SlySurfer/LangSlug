@@ -25,7 +25,7 @@ const Letzi=(()=>{
   const mid=e=>e.x+e.w/2;
   const staff=()=>State.entities.filter(e=>e.alive && e.grocer);
 
-  function start(preview=false) {
+  function start(preview=false,part=null) {
     if(preview) {
       hardResetCampaign();
       startMission(0);
@@ -49,6 +49,8 @@ const Letzi=(()=>{
     Music.play(0);
     State.hudBanner='LEVEL 2 · BADENERSTRASSE';State.bannerTimer=2.2;
     caption('Zypressestrass. Coop und Migros händ Krieg erklärt. Uf zum Letzigrund!', Crew.current().name, 3);
+    // Practice links can start in the tram or straight at the boss.
+    if(part==='tram'||part==='stadium') {State.captionQueue=[];State.caption=null;enter(s,part);}
     return s;
   }
 

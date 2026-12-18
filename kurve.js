@@ -445,6 +445,13 @@ const Kurve=(()=>{
     // Hip → knee pushes out from the belly and forward, knee → claw drops.
     const kx=hx+nx*8-tx*(3+swing), ky=hy+ny*8-ty*(3+swing);
     const fx=kx+nx*7+tx*(5-swing*.6)+ (far?0:0), fy=ky+ny*7+ty*(5-swing*.6)+Math.max(0,ny)*2;
+    if(Mecha.ready()) {
+      const f=far?'_far':'';
+      Mecha.limb('kthigh'+f,hx,hy,kx,ky,8.6,'x');
+      Mecha.limb('kshin'+f,kx,ky,fx,fy,8.6,'x');
+      Mecha.part('kball'+f,kx,ky);Mecha.part('kball'+f,hx,hy);
+      return;
+    }
     const c=far?['#6e4a1c','#9c6f2a','#c99a4a']:[goldDark,gold,goldLite];
     ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle=ink;ctx.lineWidth=5.2;
@@ -468,6 +475,16 @@ const Kurve=(()=>{
     }
   }
   function capsule(x,y,a,glow,spin=0) {
+    if(Mecha.ready()) {
+      const turn=((a+spin)/(Math.PI*2)%1+1)%1;
+      Mecha.part('seg'+(Math.round(turn*32)%32),x,y);
+      if(glow>0) {
+        const f=ctx.createRadialGradient(x,y,0,x,y,LEN);
+        f.addColorStop(0,'#ff5a2a'+(glow>.2?'cc':'66'));f.addColorStop(1,'#ff5a2a00');
+        ctx.fillStyle=f;ctx.fillRect(x-LEN,y-LEN,LEN*2,LEN*2);
+      }
+      return;
+    }
     const base=ctx.getTransform();
     ctx.save();
     ctx.translate(x,y);ctx.rotate(a+spin);
@@ -497,6 +514,7 @@ const Kurve=(()=>{
     ctx.restore();
   }
   function joint(x,y) {
+    if(Mecha.part('kjoint',x,y)) return;
     disc(x,y,6.2,ink);
     ctx.fillStyle=topLit(y,6,['#c3ccdc','#5a6580','#262c3e']);
     ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
@@ -514,6 +532,7 @@ const Kurve=(()=>{
 
   // Sledgehammer and sickle, drawn at the hand pointing along +y.
   function hammerTool() {
+    if(Mecha.part('hammer',0,0)) return;
     ctx.fillStyle=ink;ctx.fillRect(-2.4,-4,4.8,30);
     ctx.fillStyle='#7a5230';ctx.fillRect(-1.4,-4,2.8,30);
     ctx.fillStyle='#a8784a';ctx.fillRect(-1.4,-4,1,30);
@@ -526,6 +545,7 @@ const Kurve=(()=>{
     for(const x of [-9,9]) for(const y of [26,35]) disc(x,y,.8,'#2c3346');
   }
   function sickleTool(dir) {
+    if(Mecha.ready()) {ctx.save();ctx.scale(dir,1);Mecha.part('sickle',0,0);ctx.restore();return;}
     ctx.fillStyle=ink;ctx.fillRect(-2.2,-3,4.4,15);
     ctx.fillStyle='#b8282f';ctx.fillRect(-1.3,-3,2.6,15);
     for(let y=-2;y<11;y+=2){ctx.fillStyle='#6e1218';ctx.fillRect(-1.3,y,2.6,.7);}
@@ -541,6 +561,7 @@ const Kurve=(()=>{
   }
   // A gold arm: armoured upper arm and forearm with white ball joints.
   function bone(x1,y1,x2,y2,w,c) {
+    if(Mecha.ready()) {Mecha.limb((w>6.5?'kup':'kfore')+(c[1]===gold?'':'_far'),x1,y1,x2,y2,22,'x');return;}
     const a=Math.atan2(y2-y1,x2-x1), l=Math.hypot(x2-x1,y2-y1);
     ctx.save();ctx.translate(x1,y1);ctx.rotate(a);
     ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(-2,-w/2-1.2,l+4,w+2.4,w/2);ctx.fill();
@@ -554,9 +575,13 @@ const Kurve=(()=>{
     const c=far?['#6e4a1c','#9c6f2a','#c99a4a']:[goldDark,gold,goldLite];
     bone(sx,sy,elbow.x,elbow.y,7,c);
     bone(elbow.x,elbow.y,ex,ey,6,c);
-    for(const [x,y,r] of [[sx,sy,3.6],[elbow.x,elbow.y,3]]) {disc(x,y,r+1,ink);disc(x,y,r,far?'#9aa6bb':white);disc(x-.8,y-.9,r*.4,'#fff');}
+    for(const [x,y,r] of [[sx,sy,3.6],[elbow.x,elbow.y,3]]) {
+      if(Mecha.part('kball_l'+(far?'_far':''),x,y,0,r/3.6,r/3.6)) continue;
+      disc(x,y,r+1,ink);disc(x,y,r,far?'#9aa6bb':white);disc(x-.8,y-.9,r*.4,'#fff');
+    }
     ctx.save();ctx.translate(ex,ey);ctx.rotate(raise);
     if(tool==='hammer') hammerTool(); else sickleTool(dir);
+    if(Mecha.part('claw'+(far?'_far':''),0,0)) {ctx.restore();return;}
     // Three-fingered claw closed around the handle.
     ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(-4.4,-4,8.8,7,2);ctx.fill();
     ctx.fillStyle=far?'#9c6f2a':gold;ctx.beginPath();ctx.roundRect(-3.4,-3,6.8,5,1.6);ctx.fill();
@@ -591,6 +616,33 @@ const Kurve=(()=>{
     const open=(angry?.6+.4*Math.abs(Math.sin(b.t*9)):.15+.1*Math.sin(b.t*3))*(dazed?.3:1);
     const pop=b.headIn==null?1:b.headIn<1?.5+.5*Math.sin(b.headIn*Math.PI*.5)+Math.sin(b.headIn*Math.PI)*.25:1;
     ctx.save();ctx.translate(x,y);ctx.scale(dir*1.3*pop,1.3*pop);ctx.rotate(tilt);
+    if(Mecha.ready()) {
+      // Pixel-art lion: jaw on its hinge, the throat glow, the skull and
+      // mane, the eye in the mood colour, then the capo in the saddle.
+      Mecha.part('jaw',4,4,open*.45);
+      const m=ctx.createRadialGradient(12,5,0,12,5,9);m.addColorStop(0,angry?'#ffb43a':'#7a1420');m.addColorStop(1,'#3a0610');
+      ctx.fillStyle=m;ctx.beginPath();ctx.moveTo(4,2);ctx.lineTo(21,2);ctx.lineTo(19,4+open*7);ctx.lineTo(4,6);ctx.fill();
+      Mecha.part('lion',0,0);
+      const mood=dazed?'dazed':angry?'angry':'calm', eye=dazed?'#ffd24a':angry?'#ff3a2a':'#ff5a5a';
+      Mecha.part('eye_'+mood,11,-5.2);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      const g=ctx.createRadialGradient(11,-5,0,11,-5,angry?9:6);g.addColorStop(0,eye+'aa');g.addColorStop(1,eye+'00');
+      ctx.fillStyle=g;ctx.fillRect(1,-15,20,20);ctx.restore();
+      if(b.stage!=='dying' && b.capo?.state!=='fall') {
+        ctx.save();ctx.beginPath();ctx.rect(-40,-80,80,69.6);ctx.clip();
+        rider(dazed,angry);
+        ctx.restore();
+      }
+      if(angry && Math.floor(b.t*10)%2) {ctx.fillStyle='#ffffff66';for(let k=0;k<3;k++)ctx.fillRect(30+k*3.4,-1+k*2-k,1.5,7-k*2);}
+      ctx.restore();
+      if(dazed) {
+        for(let n=0;n<3;n++) {
+          const a=b.t*7+n*2.094, sx=x+11*Math.cos(a), sy=y-HEAD-12+3*Math.sin(a);
+          ctx.fillStyle='#ffce54';ctx.fillRect(sx-2,sy,5,1);ctx.fillRect(sx,sy-2,1,5);
+        }
+      }
+      return;
+    }
     // Mane: blue and white plates fanned out behind the skull.
     for(let k=0;k<7;k++) {
       const ang=Math.PI*(.62+k*.13)+Math.sin(b.t*4+k)*.04, len=19+(k%2?-3:2);
@@ -654,6 +706,15 @@ const Kurve=(()=>{
     // Bouncer sprite from the hips up, sat in a saddle behind the ears.
     ctx.save();
     ctx.translate(-9,-9);ctx.rotate(dazed?.5:angry?-.12:0);
+    if(Mecha.ready()) {
+      if(!Cast.drawPose('bouncer',0,angry?1:0,0,9,1,0,.8)) disc(0,-12,6,'#262a36');
+      Mecha.part('saddle',0,0);
+      Mecha.part('scarf',.5,-13.6);
+      Mecha.part('megaphone',5,-18,angry?-.35+Math.sin(b.t*14)*.05:-.1);
+      if(angry && Math.floor(b.t*8)%2) {ctx.fillStyle='#ffffffaa';for(let k=0;k<3;k++)ctx.fillRect(17+k*2.6,-24+k*1.4,1.2,6-k*1.6);}
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(-8,-2,16,6,2);ctx.fill();
     ctx.fillStyle='#6a1a1e';ctx.beginPath();ctx.roundRect(-7,-1.2,14,4.4,1.6);ctx.fill();
     if(!Cast.drawPose('bouncer',0,angry?1:0,0,9,1,0,.8)) disc(0,-12,6,'#262a36');

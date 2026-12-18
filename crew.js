@@ -207,6 +207,31 @@ const Crew = (() => {
   // knees give, hips go back, the spine curves forward, the chest swells,
   // the shoulders lift and the head lags a beat. No cuts, so no seams.
   // The breath is stepped into six poses per cycle, like drawn frames.
+  // Hand-drawn hands-on-knees pant cycle, four frames per friend, cut from
+  // the character sheet as drawn, breath puffs included. idle is the
+  // standing height on that sheet, used to match the in-game size.
+  const pantSheet=new Image();
+  if(typeof document!=='undefined') pantSheet.src='assets/panting.png';
+  const pantArt={
+    lucky:{idle:58,frames:[[1,1,39,56,16.5],[55,1,42,52,17.5],[109,1,48,57,17.5],[163,1,47,59,15.5]]},
+    uli:{idle:61,frames:[[1,65,38,53,17.1],[55,65,50,50,16.1],[109,65,47,54,15.6],[163,65,47,58,15.5]]},
+    marco:{idle:65,frames:[[1,129,42,54,18],[55,129,50,51,17.5],[109,129,50,54,17.6],[163,129,52,53,17]]},
+    bibi:{idle:69,frames:[[1,193,39,58,16.8],[55,193,46,55,17.4],[109,193,48,59,16.4],[163,193,48,62,16.3]]}
+  };
+
+  function drawnPant(p,hero,x,foot) {
+    const art=pantArt[hero.id];
+    if(!art || !pantSheet.complete || !pantSheet.naturalWidth) return false;
+    if(typeof Wardrobe!=='undefined' && Wardrobe.worn?.(hero.id)) return false;
+    const [sx,sy,sw,sh,anchor]=art.frames[Math.floor(((p.breath||0)%1)*4)%4];
+    const k=hero.height/art.idle;
+    ctx.save();
+    ctx.translate(x,foot);ctx.scale(p.facing,1);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(pantSheet,sx,sy,sw,sh,-anchor*k,-sh*k,sw*k,sh*k);
+    ctx.restore();
+    return true;
+  }
   const S=4, buffer=typeof document!=='undefined'?document.createElement('canvas'):null;
   const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   const STEPS=6;
@@ -258,6 +283,7 @@ const Crew = (() => {
   }
   function panting(p,hero,x,foot,body) {
     const h=hero.height, f=p.facing, q=pantPose(p,h);
+    if((p.bend||0)>=.35 && drawnPant(p,hero,x,foot)) {if(q.bend>.4) sweat(p,x,foot,h,q);return;}
     const BW=84, BH=Math.ceil(h+24), base=3;
     if(!buffer) {body();return;}
     if(buffer.width!==BW*S || buffer.height!==BH*S) {buffer.width=BW*S;buffer.height=BH*S;}

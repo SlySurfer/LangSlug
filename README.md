@@ -13,7 +13,7 @@ Four friends are heading down Zürich’s Langstrasse to House of Klaus on Satur
 
 **Close combat** kicks in automatically when you face a nearby fighter. The character raises their fists. Hold **Z**, **J** or **Hit** for a straight punch followed by a front kick. Each hit benefits from your current upgrade. Step out of reach to resume ranged attacks. **C** and **L** still use your special. [See the seven fighting stances](http://localhost:9093/lineup.html?melee=1).
 
-Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Stand still and your friend keeps moving, Metal Slug style: the boots stay planted while the chest rises and falls and the head follows a beat later. After running and fighting they bend over, hands on knees, and pant in short, quick heaves with puffs of cold breath and sweat dripping onto the street. Once they calm down they let out a slow sigh now and then. The poses are built from each friend's own sprite by bending it along a spine, so outfits and accessories bend with them. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All four friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
+Move with **A/D** or **←/→**, jump with **X**, **K** or **Space**, and crouch with **S** or **↓**. Stand still and your friend keeps moving, Metal Slug style: the boots stay planted while the chest rises and falls and the head follows a beat later. After running and fighting they bend over, hands on knees, and pant through four hand-drawn frames (`assets/panting.png`) with puffs of breath and sweat dripping onto the street. With an outfit on, or while calming down, the standing sprite is bent along a spine instead so the outfit stays visible. Tap a jump key or the on-screen **Jump** button again in midair to double jump. All four friends get their second jump back on landing. Each special recharges in six seconds. **Esc** pauses the game. **M** toggles audio. Phones and tablets have touch controls in landscape.
 
 The top-right controls stay available during play and pause. **Restart** starts a fresh run at Bus 31 with the same friend. **Exit** returns to character selection, as does **R** while paused. Both actions reset your score, lives and upgrades immediately.
 
@@ -182,6 +182,7 @@ The game includes the finished audio clips. Rebuilding voice effects with the op
 - `letziscape.js` paints the Badenerstrasse, the tram interior and the stadium.
 - `tools/make-badener-cast.py` re-tailors the street thugs into the shop staff and the bikers (`assets/badener.png`).
 - `kurve.js` forms and animates Die Kurve, the fan centipede boss.
+- `mecha.js` draws the pixel-art parts of the TOI-BOT and Die Kurve from `assets/mecha.png`. `tools/make-mecha-art.py` (with `tools/pixelkit.py`) paints that atlas: run `python3 tools/make-mecha-art.py` and paste the printed table into `mecha.js`.
 - `toitoi.js` turns the Toi-Toi into the TOI-BOT walker in every level.
 - `tunes.js` selects attack recordings and synthesizes character cues.
 - `jukebox.js` draws the soundtrack picker and handles its touch targets.

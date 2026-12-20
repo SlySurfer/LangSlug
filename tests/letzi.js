@@ -154,15 +154,19 @@
     hardResetCampaign();
     State.startLevel=2;
     startMission(0);
-    assert(Train.active(),'Start at level 3');
+    assert(Limmat.active(),'Start at level 3');
+    hardResetCampaign();
+    State.startLevel=3;
+    startMission(0);
+    assert(Train.active(),'Start at level 4');
     Object.assign(State,{startLevel:0,levelArmed:false});
     hardResetCampaign();startMission(0);
-    assert(!Letzi.active() && !Train.active(),'Level 1 by default');
+    assert(!Letzi.active() && !Limmat.active() && !Train.active(),'Level 1 by default');
   }
 
   // Full run without the robot, then the formation and every boss pattern.
   fresh(3,1);
   const n=mock.playLetzi(false,{robot:false});
-  assert(Train.active() && Train.status().phase==='platform','Last train after Letzigrund');
+  assert(Limmat.active() && Limmat.status().phase==='river','The Limmat after Letzigrund');
   console.log('PASS Breathing, TOI-BOT ride/eject/wreck in all levels, level select, staff and biker tells, three street fights, three wagons and Die Kurve in',n,'frames');
 })();

@@ -73,7 +73,7 @@ const ToiToi=(()=>{
 
   // -- Booths and boarding ----------------------------------------------
   // Where each level keeps the booths.
-  const spots={street:[430,2830],letzi:[140],stadium:[22],train:[44]};
+  const spots={street:[430,2830],letzi:[140],stadium:[22],train:[44],limmat:[150,1300]};
   function setup(xs) {
     State.level.toitoi={booths:xs.map(x=>({x,w:BOOTH.w,h:BOOTH.h,state:'idle',t:0,shake:0})),robot:null,used:0};
   }
@@ -109,6 +109,7 @@ const ToiToi=(()=>{
   function bounds() {
     const len=State.level?.length||W;
     if (typeof Letzi!=='undefined' && Letzi.active()) return [Letzi.left(),Math.min(len,Letzi.right())];
+    if (typeof Limmat!=='undefined' && Limmat.active()) return [State.camX+4,Math.min(len,State.camX+W-4)];
     if (Train.active()) return [-1e5,1e5];
     return [Math.max(0,State.camX+2),Math.min(len,State.camX+W-2)];
   }

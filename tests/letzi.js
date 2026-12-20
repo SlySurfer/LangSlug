@@ -41,8 +41,11 @@
   const foe=Letzi.spawn(q.x+110,-1,0);
   foe.action='walk';foe.cool=99;
   tap('c');
-  const can=State.bullets.find(b=>b.kind==='beer');
+  assert(ToiToi.robot().cannonT!=null,'C opens the belly hatch');
+  let can=null;
+  for(let i=0;i<30 && !can;i++) {step();can=State.bullets.find(b=>b.kind==='beer');}
   assert(can,'Beer can');
+  assert(Math.sign(can.vx)===q.facing,'The can flies the way the robot faces');
   const v0=Math.abs(can.vx);
   let boom=false;
   for(let i=0;i<60 && !boom;i++) {step();boom=State.particles.some(pt=>pt.sprite==='beerboom');}

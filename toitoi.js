@@ -1,10 +1,11 @@
-// A blue portable toilet that turns into a walking battle robot. Step up to
-// it, press ↑ and the booth shakes, then rises on two long legs: shoulder
-// pylons swing up, a horned head pops out of the roof and a twin vulcan arm
-// folds down. C fires a Feldschlösschen can that catches fire and explodes. Arcade super-vehicle rules: it has its own health bar and soaks
-// up every hit; ↓ + X ejects; wreck it and the hero pops out unhurt.
-// Booths stand in every level. Movement goes through moveActor, so the robot
-// walks the Langstrasse, the Badenerstrasse and the train's carriage roofs.
+// A portable toilet that turns into a walking battle robot. Step up to it,
+// press ↑ and the booth shakes, flashes and rises on two legs: the drawn
+// TOI-BOT (assets/toibot.png) with its horned head, red siren and machine
+// gun. C opens the belly hatch and fires a Feldschlösschen can that catches
+// fire and explodes. Arcade super-vehicle rules: it has its own health bar
+// and soaks up every hit; ↓ + X ejects; wreck it and the hero pops out
+// unhurt. Booths stand in every level. Movement goes through moveActor, so
+// the robot walks the Langstrasse, the Badenerstrasse and the train roofs.
 const ToiToi=(()=>{
   const blue='#1f86e0', light='#62b8ff', deep='#0b4f9c', ink='#0a1530', steel='#33405e', chrome='#a9bddc';
   const white='#e9eff7', shade='#aeb9cc', orange='#ff8a1f', amber='#ffcf4a', eye='#9dff5a';
@@ -30,6 +31,24 @@ const ToiToi=(()=>{
     ctx.drawImage(canArt,sx,sy,w,h,-ax,-ay,w,h);
     ctx.restore();
     return true;
+  }
+
+  // The drawn TOI-BOT, cut from the sheet by tools/cut-toibot.py:
+  // per animation [x, y, w, h, anchor x, anchor y]; the anchor is the
+  // siren over the ground line. The sheet faces left.
+  const botArt=new Image();
+  botArt.src='assets/toibot.png';
+  const BOT={"idle":[[0,0,122,149,72.0,151.0],[124,0,119,150,70.0,152.0],[245,0,119,150,69.0,152.0],[366,0,119,150,69.0,152.0],[487,0,119,149,67.5,151.0],[608,0,120,149,69.0,151.0],[730,0,119,150,69.0,152.0]],"walk":[[851,0,129,138,62.5,141.0],[982,0,162,141,62.0,141.0],[1146,0,173,141,71.0,141.0],[0,152,139,141,61.5,141.0],[141,152,149,141,55.0,141.0],[292,152,157,141,80.5,141.0],[451,152,147,141,60.5,141.0],[600,152,120,141,60.0,141.0]],"run":[[722,152,138,135,62.0,140.0],[862,152,192,135,63.0,138.0],[1056,152,181,136,64.0,138.0],[0,295,173,136,63.5,139.0],[175,295,179,138,66.0,140.0],[356,295,170,137,64.0,138.0],[528,295,158,134,62.0,135.0],[688,295,126,135,63.0,135.0]],"shoot":[[816,295,126,133,71.5,135.0],[944,295,147,132,87.0,134.0],[1093,295,146,131,91.0,134.0],[1241,295,147,132,90.5,135.0],[0,435,149,134,93.0,136.0]],"cannon":[[151,435,118,165,62.0,167.0],[271,435,120,164,60.5,167.0],[393,435,120,164,62.0,166.0],[515,435,121,172,80.5,174.0],[638,435,122,179,82.0,181.0],[762,435,124,182,78.5,185.0],[888,435,118,165,61.0,168.0],[1008,435,116,167,62.0,169.0]],"sign":{"idle":[[1126,435,47,47,75.0,55.5],[1175,435,47,47,73.0,56.5],[1224,435,47,47,72.0,56.5],[1273,435,47,47,72.0,56.5],[1322,435,47,47,72.0,55.5],[0,619,47,47,72.0,55.5],[49,619,47,47,72.0,56.5]],"walk":[[98,619,41,41,71.5,49.0],[141,619,45,45,69.5,48.5],[188,619,45,45,78.5,49.5],[235,619,45,45,69.5,48.5],[282,619,41,41,65.5,49.0],[325,619,41,41,86.5,49.0],[368,619,41,41,66.5,49.0],[411,619,41,41,66.5,49.0]],"run":[[454,619,41,41,72.5,44.0],0,0,[497,619,39,39,75.0,43.0],[538,619,39,39,76.0,43.0],[579,619,41,41,74.5,43.0],[622,619,39,39,73.0,44.0],[663,619,39,39,71.0,45.0]],"shoot":[[704,619,41,41,74.5,50.0],[747,619,41,41,90.5,49.0],[790,619,41,41,94.5,49.0],[833,619,41,41,94.5,50.0],[876,619,45,45,97.5,50.5]],"cannon":[[923,619,47,47,67.0,54.5],[972,619,47,47,65.0,55.5],[1021,619,47,47,67.0,54.5],[1070,619,47,47,66.0,63.5],[1119,619,47,47,67.0,70.5],[1168,619,47,47,68.0,75.5],[1217,619,49,49,66.5,57.5],[1268,619,47,47,66.0,56.5]]}};
+  const botReady=()=>botArt.complete && botArt.naturalWidth>0;
+  const BOT_SCALE=.41;                                   // game units per sheet pixel
+  const BOT_SIZE={idle:1,walk:1,run:1,shoot:1.1,cannon:.92}; // rows are drawn at slightly different sizes
+  const HIP=60;                                          // sheet pixels from the ground to the hips
+  // Belly cannon: [frame, seconds]. The hatch is open on frame 4, when the can leaves.
+  const CANNON=[[0,.05],[1,.05],[2,.05],[3,.05],[4,.16],[5,.08],[6,.08],[7,.08]];
+  const LAUNCH=.22, PLANTED=.36, CANNON_END=CANNON.reduce((t,f)=>t+f[1],0);
+  function cannonFrame(t) {
+    for (const [f,d] of CANNON) {if (t<d) return f;t-=d;}
+    return CANNON[CANNON.length-1][0];
   }
 
   // Where each level keeps the booths.
@@ -123,12 +142,12 @@ const ToiToi=(()=>{
     const hp=Math.round(8*(cfg.playerHp>=9?1.25:cfg.playerHp<=6?.85:1));
     s.robot={robot:true,x:b.x-wide/2,y:GROUND_BASE-tall,w:wide,h:tall,hp,maxHp:hp,alive:true,mounted:false,
       facing:p.facing||1,vx:0,vy:0,onGround:true,shootCd:0,blastCd:0,flash:0,hurt:0,t:0,walk:0,
-      squat:0,unfold:1,stompCd:0,ramCd:0,explodeT:0,barrel:0,lean:0,boot:0};
+      squat:0,unfold:1,stompCd:0,ramCd:0,explodeT:0,barrel:0,lean:0,boot:0,shootT:0,shots:0,cannonT:null};
     p.y=GROUND_BASE-p.h;
     mount(p,s.robot);
     State.shake=4;
     floatText(b.x-24,GROUND_BASE-70,'TOI-BOT!',light);
-    caption('TOI-BOT online. Spül-Kanone bereit!', 'TOI-BOT', 2);
+    caption('TOI-BOT online. Bier-Kanone bereit!', 'TOI-BOT', 2);
   }
   function mount(p,r) {
     r.mounted=true;r.boot=.5;
@@ -138,7 +157,7 @@ const ToiToi=(()=>{
     AudioFX.pickup();
   }
   function eject(p,r,hurt=false) {
-    r.mounted=false;
+    r.mounted=false;r.cannonT=null;
     follow(r,p);
     restore(p);
     p.x=mid(r)-p.w/2;
@@ -160,6 +179,7 @@ const ToiToi=(()=>{
     r.stompCd=Math.max(0,r.stompCd-dt);
     r.ramCd=Math.max(0,r.ramCd-dt);
     r.boot=Math.max(0,r.boot-dt);
+    r.shootT=Math.max(0,(r.shootT||0)-dt);
     if (!r.alive) {
       r.explodeT=Math.max(0,r.explodeT-dt);
       if (r.explodeT===0) state().robot=null;
@@ -181,8 +201,18 @@ const ToiToi=(()=>{
     const crouch=crouchHeld() && p.onGround;
     if (crouch && jumpTap()) {eject(p,r);return;}
     r.squat=clamp(r.squat+(crouch?dt*6:-dt*6),0,1);
-    if (mx && !crouch) r.facing=Math.sign(mx);
-    const speed=crouch?0:mx*1.3;
+    // Belly cannon: the robot plants its feet, the hatch drops open and the
+    // can leaves on the fire frame.
+    let planted=false;
+    if (r.cannonT!=null) {
+      const before=r.cannonT;
+      r.cannonT+=dt;
+      if (before<LAUNCH && r.cannonT>=LAUNCH) launchCan(r);
+      planted=r.cannonT<PLANTED;
+      if (r.cannonT>=CANNON_END) r.cannonT=null;
+    }
+    if (mx && !crouch && !planted) r.facing=Math.sign(mx);
+    const speed=crouch||planted?0:mx*1.3;
     r.vx=speed;
     r.lean+=((speed?.09*Math.sign(speed)*r.facing:0)-r.lean)*Math.min(1,dt*8);
     const before=r.walk;
@@ -192,7 +222,7 @@ const ToiToi=(()=>{
       AudioFX.land();
       State.particles.push({x:mid(r)-r.facing*6,y:p.y+p.h-2,vx:-r.facing*.3,vy:-.25,t:.3,col:'#b8c4dd',s:2});
     }
-    if (jumpTap() && p.onGround && !crouch) {p.vy=-4.2;p.onGround=false;AudioFX.jump();}
+    if (jumpTap() && p.onGround && !crouch && !planted) {p.vy=-4.2;p.onGround=false;AudioFX.jump();}
     const wasAir=!p.onGround, fall=p.vy;
     // Height first (squatting), then move like any actor in this scene.
     const h=Math.round(tall-r.squat*(tall-low));
@@ -227,24 +257,24 @@ const ToiToi=(()=>{
     p.anim='idle';
     // Twin vulcan on the front arm. Low when squatting, so a crouching
     // robot still hits kneeling cashiers and shopping trolleys.
-    if ((shootHeld()||shootTap()) && r.shootCd<=0) {
+    if ((shootHeld()||shootTap()) && r.shootCd<=0 && !planted) {
       // About 5.4 damage a second: a little under the pistol, but endless.
       r.shootCd=.13;r.flash=.06;r.barrel=(r.barrel+1)%2;
-      const y=r.y+(r.squat>.5?22:27)+r.barrel*3;
-      const x=r.facing>0?r.x+r.w+12:r.x-16;
+      r.shootT=.18;r.shots=(r.shots||0)+1;
+      // Out of the drawn gun's muzzle (it sinks with the squat).
+      const y=r.y+26.5+r.barrel*2;
+      const x=r.facing>0?mid(r)+30:mid(r)-36;
       fireBullet({x,y,vx:6.2*r.facing,vy:(r.barrel?.12:-.12),dmg:.7,from:'player',kind:'heavy',w:6,h:3,life:.9});
-      State.particles.push({x,y:y+1,vx:.4*r.facing,vy:0,t:.06,col:'#fff',s:8,sprite:'muzzle'});
+      // Standing, the drawn firing frames carry their own flash.
+      if (!botReady() || Math.abs(speed)>.1 || !p.onGround) State.particles.push({x,y:y+1,vx:.4*r.facing,vy:0,t:.06,col:'#fff',s:8,sprite:'muzzle'});
       if (r.barrel) AudioFX.heavy();
     }
-    // C: a Feldschlösschen can out of the gun arm. It leaves slowly, picks
-    // up speed, catches fire and blows up on whatever it hits.
-    if (grenadeTap() && r.blastCd<=0) {
-      r.blastCd=2.8;r.flash=.1;
-      const y=r.y+(r.squat>.5?20:25);
-      const x=r.facing>0?r.x+r.w+8:r.x-18;
-      fireBullet({x,y,vx:2.2*r.facing,dmg:4,from:'player',kind:'beer',w:10,h:7,life:1.8,radius:30,accel:.32,max:7.2});
-      AudioFX.grenade();
-      floatText(mid(r)-14,r.y-12,'PROST!',light);
+    // C: the belly cannon. On the ground the hatch opens first (see
+    // launchCan); in the air the can leaves at once.
+    if (grenadeTap() && r.blastCd<=0 && r.cannonT==null) {
+      r.blastCd=2.8;
+      if (p.onGround && botReady()) {r.cannonT=0;AudioFX.dent();}
+      else launchCan(r);
     }
     // Ramming deals light damage and shoves the target away.
     if (r.ramCd<=0 && Math.abs(speed)>.2) {
@@ -253,6 +283,17 @@ const ToiToi=(()=>{
         if (aabb(r,en)) {damageEnemy(en,.5,mid(r));Night.launch(en,r.facing,200);r.ramCd=.8;break;}
       }
     }
+  }
+
+  // A Feldschlösschen can out of the belly hatch. It leaves slowly, picks up
+  // speed, catches fire and blows up on whatever it hits.
+  function launchCan(r) {
+    r.flash=.1;
+    const y=r.y+20, x=mid(r)+r.facing*6-5;
+    fireBullet({x,y,vx:2.2*r.facing,dmg:4,from:'player',kind:'beer',w:10,h:7,life:1.8,radius:30,accel:.32,max:7.2});
+    for (let i=0;i<5;i++) State.particles.push({x:mid(r)+r.facing*(4+i*2),y:y+4,vx:r.facing*(.3+Math.random()*.6),vy:-.2-Math.random()*.4,t:.5,col:'#d8c8b0',s:3});
+    AudioFX.grenade();
+    floatText(mid(r)-14,r.y-12,'PROST!',light);
   }
 
   // Called by damagePlayer. The robot soaks up the hit for its pilot.
@@ -482,8 +523,72 @@ const ToiToi=(()=>{
     ctx.strokeStyle='#2a3450';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-2+swing,sy+9);ctx.lineTo(sx+1+swing,sy+16);ctx.stroke();
     round(sx-1.6+swing,sy+14.6,4.4,4,1.2,'#2a3450');
   }
+  // Which drawn frame the robot shows.
+  function botPose(r) {
+    if (!r.alive || !r.mounted) return ['idle',0];
+    if (r.cannonT!=null) return ['cannon',cannonFrame(r.cannonT)];
+    if (!r.onGround) return ['run',r.vy<-1.2?4:r.vy<1.2?3:0];
+    if (Math.abs(r.vx)>.1) return ['walk',Math.floor(r.walk/(Math.PI*2)*8)%8];
+    if (r.shootT>0) return ['shoot',r.flash>0?1+r.shots%4:0];
+    return ['idle',Math.floor(r.t*7)%7];
+  }
+  // One frame, feet on the ground under the robot's box. Squatting folds
+  // the legs and sinks the body onto them; rise<1 grows the legs out from
+  // under the booth (the transformation).
+  function drawBot(r,anim,i,rise=1) {
+    const [sx,sy,w,h,ax,ay]=BOT[anim][i];
+    const k=BOT_SCALE*(BOT_SIZE[anim]||1);
+    const drop=Math.max(0,tall-r.h)/k;
+    const legTop=Math.round(ay-HIP);
+    let q=1, down=0;
+    if (rise<1) {q=Math.max(.06,rise);down=HIP*(1-q);}
+    else if (drop>.5) {q=(HIP-drop*.7)/HIP;down=drop;}
+    ctx.save();
+    ctx.translate(Math.round(mid(r)*4)/4,Math.round(r.y+r.h));
+    ctx.scale(-r.facing*k,k);
+    ctx.imageSmoothingEnabled=true;
+    if (q<1 && legTop>0) {
+      ctx.drawImage(botArt,sx,sy+legTop,w,h-legTop,-ax,-HIP*q,w,(h-legTop)*q);
+      ctx.drawImage(botArt,sx,sy,w,legTop,-ax,-ay+down,w,legTop);
+    } else {down=0;ctx.drawImage(botArt,sx,sy,w,h,-ax,-ay,w,h);}
+    // Facing right the frame is mirrored: lay the TOI TOI sticker back on
+    // the right way round so it doesn't read "IOT IOT".
+    const sg=r.facing>0 && BOT.sign[anim]?.[i];
+    if (sg) {
+      const [px,py,pw,ph,cx,cy]=sg;
+      ctx.translate(cx-ax,cy-ay+down);
+      ctx.scale(-1,1);
+      ctx.drawImage(botArt,px,py,pw,ph,-pw/2,-ph/2,pw,ph);
+    }
+    ctx.restore();
+  }
+  function drawSpriteRobot(r) {
+    const x=mid(r), foot=r.y+r.h;
+    ctx.save();
+    if (!r.alive) ctx.globalAlpha=clamp(r.explodeT/.9,0,1);
+    ctx.fillStyle='rgba(0,0,0,.35)';
+    ctx.beginPath();ctx.ellipse(x,foot-1,19,3.2,0,0,Math.PI*2);ctx.fill();
+    if (r.hurt>0 && Math.floor(r.hurt*40)%2===0) ctx.filter='brightness(1.9)';
+    else if (!r.mounted && r.alive) ctx.filter='brightness(.72) saturate(.85)';
+    const [anim,i]=botPose(r);
+    drawBot(r,anim,i);
+    ctx.filter='none';
+    // Low health: sparks and smoke from the seams of the booth.
+    if (r.alive && r.hp<=r.maxHp*.35) {
+      const top=r.y+(r.h<tall?4:0);
+      if (Math.floor(r.t*9)%3===0) rect(x-9+((r.t*31)%18),top+6+((r.t*53)%22),1.5,1.5,'#ffd65c');
+      if (Math.floor(r.t*5)%4===0) State.particles.push({x:x+((r.t*37)%12)-6,y:top+8,vx:0,vy:-.4,t:.6,col:'#5a5a62',s:3});
+    }
+    ctx.restore();
+    if (r.alive && r.mounted) {
+      const w=30,bx=Math.round(x-w/2),by=Math.round(r.y-12);
+      rect(bx-1,by-1,w+2,4,ink);
+      rect(bx,by,w*clamp(r.hp/r.maxHp,0,1),2,r.hp<=r.maxHp*.35?'#ff6a7a':light);
+    }
+  }
   // u: unfold progress 0..1 (staged: legs, pylons, head, arm).
   function drawRobot(r,u=1) {
+    if (botReady() && u>=1) return drawSpriteRobot(r);
     const x=Math.round(mid(r)*2)/2, foot=Math.round(r.y+r.h);
     const stage=(a,b)=>clamp((u-a)/(b-a),0,1);
     const legU=stage(0,.5), pyU=stage(.3,.75), headU=stage(.5,.9), armU=stage(.6,1);
@@ -559,6 +664,19 @@ const ToiToi=(()=>{
   }
   function drawBooth(b) {
     if (b.state==='gone') return;
+    if (b.state==='unfold' && botReady()) {
+      // A flash, then the legs push the robot up out of the booth.
+      const u=clamp(b.t/.7,0,1), rise=1-(1-u)*(1-u);
+      const fake={x:b.x-wide/2,y:GROUND_BASE-tall,w:wide,h:tall,facing:State.player?.facing||1};
+      ctx.save();
+      ctx.fillStyle='rgba(0,0,0,.35)';
+      ctx.beginPath();ctx.ellipse(b.x,GROUND_BASE-1,19,3.2,0,0,Math.PI*2);ctx.fill();
+      ctx.filter='brightness('+(1+2.2*(1-u)*(1-u)).toFixed(2)+')';
+      drawBot(fake,'idle',0,rise);
+      ctx.restore();
+      if (Math.floor(b.t*20)%3===0) rect(b.x-12+((b.t*97)%24),GROUND_BASE-8-((b.t*61)%30),1.5,1.5,'#fff2c8');
+      return;
+    }
     if (b.state==='unfold') {
       // Legs push the booth up, the pylons and head come out, the arm drops.
       drawRobot({x:b.x-wide/2,y:GROUND_BASE-tall,w:wide,h:tall,squat:0,facing:State.player?.facing||1,
@@ -642,6 +760,6 @@ const ToiToi=(()=>{
     return s ? {booths:s.booths.map(b=>b.state),used:s.used,riding:riding(),
       robot:r?{hp:r.hp,maxHp:r.maxHp,alive:r.alive,mounted:r.mounted,x:r.x,h:r.h}:null} : null;
   }
-  return {setup,clear,drive,absorb,respawn,park,draw,drawBullet,canBlast,drawBoom,boom,hud,riding,robot,status,near,spots,
+  return {setup,clear,drive,absorb,respawn,park,draw,drawBullet,canBlast,drawBoom,boom,hud,riding,robot,status,near,spots,botPose,
     hidden:()=>!!State.player?.hidden};
 })();

@@ -73,7 +73,30 @@ def booth(h, chest=False):
         sign(p, -5.5, top + 15, 11)
     return p
 
-add('booth', booth(44))
+def street_booth(h=44):
+    """The booth on the street, in the drawn TOI-BOT's colours: cream walls
+    in a blue frame, the red siren on the roof, the TOI TOI sticker."""
+    top = -h
+    p = Part((-15, top - 8, 15, 1), (0, 0))
+    p.shape('rect', -11, top + 2, 11, 0, mat='ivory', bevel=2.2, r=1.8)
+    p.shape('rect', -11.4, top + 3, -8.8, 0, mat='blue', bevel=.9, r=.8)
+    p.shape('rect', 8.8, top + 3, 11.4, 0, mat='blue', bevel=.9, r=.8)
+    p.shape('rect', -12.4, top, 12.4, top + 5, mat='ivory', bevel=1.6, r=2.6)
+    p.shape('rect', -11.6, top + 4.2, 11.6, top + 5.6, mat='navy', bevel=.5, r=.4)
+    # The siren: a red dome on a dark collar.
+    p.shape('rect', -3.4, top - 1.6, 3.4, top + .6, mat='dark', bevel=.6, r=.6)
+    p.shape('ellipse', -3, top - 7, 3, top - .6, mat='red', dome=True)
+    # Door with vents, handle and the vacant slider.
+    p.shape('rect', -7.6, top + 7, 7.6, -1.2, mat='ivory', bevel=1.0, z=.6, r=1)
+    for k in range(4):
+        p.groove([(-5, top + 8.6 + k * 1.3), (5, top + 8.6 + k * 1.3)], .4)
+    p.shape('rect', -6.8, top + h * .5, -4.6, top + h * .5 + 4.4, mat='dark', bevel=.6, z=.8, r=.6)
+    p.flat('rect', 4.6, top + h * .44, 6.8, top + h * .44 + 1.4, color=(84, 220, 120, 255))
+    p.shape('rect', -11.8, -2, 11.8, 0, mat='navy', bevel=.7, r=.5)
+    sign(p, -5.5, top + 15, 11)
+    return p
+
+add('booth', street_booth())
 add('chest', booth(30, True))
 
 def thigh():
